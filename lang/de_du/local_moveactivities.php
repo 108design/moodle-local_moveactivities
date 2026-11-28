@@ -6,7 +6,7 @@
  * Use and modification are permitted only under the Software License included
  * with this distribution. See LICENSE.md for the full terms.
  *
- * File documentation for lang/de/local_moveactivities.php.
+ * File documentation for lang/de_du/local_moveactivities.php.
  *
  * @package   local_moveactivities
  * @copyright 2026 Andreas Giesen <andreas@108design.com>
@@ -29,7 +29,7 @@ $string['sectionfilter_help'] = 'Wähle einen oder mehrere Quellabschnitte und l
 $string['targetsectionmode_help'] = 'Verwende einen vorhandenen Abschnitt mit dem Namen des Quellkurses oder lege bei Bedarf einen an. Alternativ kannst du den ersten Abschnitt verwenden. Zum Anlegen eines Abschnitts benötigst du das Recht, den Zielkurs zu bearbeiten.';
 $string['jobs_help'] = 'Diese Seite zeigt deine eigenen Aufträge und die Ergebnisse jeder Aktivität. Aufträge in der Warteschlange oder in Bearbeitung benötigen den Moodle-Cron. Prüfe Fehler und Zielkurs vor einem erneuten Versuch, um Mehrfachkopien zu vermeiden.';
 $string['adminhelp_overview_help'] = 'Prüfe Quelle, Ziel, Aktivitätsauswahl und die Aktion Kopieren oder Verschieben. Das Hilfepanel erklärt Berechtigungen und Bestätigung.';
-$string['adminhelp_results_help'] = 'Ein gestarteter Auftrag ist noch keine abgeschlossene Übertragung. Das Hilfepanel erklärt Fortschritt, Ergebnisse und erneute Versuche.';
+
 $string['updateguard_hint'] = 'Verwende ein freigegebenes Paket für die installierte Ausgabe. Du kannst den Vorgang erneut prüfen.';
 $string['updateguard_dependency'] = 'Eine benötigte Plugin-Version fehlt. Aktualisiere die Abhängigkeit gemeinsam mit diesem Plugin oder vorher.';
 $string['updateguard_approval'] = 'Die Pakete oder der installierte Stand haben sich seit der Vorschau geändert. Prüfe den Vorgang erneut.';
