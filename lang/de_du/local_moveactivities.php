@@ -30,10 +30,4 @@ $string['targetsectionmode_help'] = 'Verwende einen vorhandenen Abschnitt mit de
 $string['jobs_help'] = 'Diese Seite zeigt deine eigenen Aufträge und die Ergebnisse jeder Aktivität. Aufträge in der Warteschlange oder in Bearbeitung benötigen den Moodle-Cron. Prüfe Fehler und Zielkurs vor einem erneuten Versuch, um Mehrfachkopien zu vermeiden.';
 $string['adminhelp_overview_help'] = 'Prüfe Quelle, Ziel, Aktivitätsauswahl und die Aktion Kopieren oder Verschieben. Das Hilfepanel erklärt Berechtigungen und Bestätigung.';
 
-$string['updateguard_hint'] = 'Verwende ein freigegebenes Paket für die installierte Ausgabe. Du kannst den Vorgang erneut prüfen.';
-$string['updateguard_dependency'] = 'Eine benötigte Plugin-Version fehlt. Aktualisiere die Abhängigkeit gemeinsam mit diesem Plugin oder vorher.';
-$string['updateguard_approval'] = 'Die Pakete oder der installierte Stand haben sich seit der Vorschau geändert. Prüfe den Vorgang erneut.';
-$string['updateguard_busy'] = 'Eine andere Installation läuft. Versuche es nach deren Abschluss erneut.';
-$string['updateguard_installed'] = 'Der installierte Updateschutz ist unvollständig. Stelle die Dateien der zuletzt installierten freigegebenen Version wieder her.';
-$string['updateguard_operation'] = 'Diese Kombination von Installationsaktionen wird nicht unterstützt. Starte einen einzelnen Updatevorgang erneut.';
 $string['updateinfo_choice'] = 'Kontrolliere vor dem Fortfahren die Paketquelle und Moodles Prüfergebnisse. Mit „{$a}“ unten kannst du abbrechen.';
