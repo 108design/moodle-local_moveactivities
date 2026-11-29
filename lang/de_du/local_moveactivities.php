@@ -28,6 +28,6 @@ $string['activitytypefilter_help'] = 'Wähle einen oder mehrere Aktivitätstypen
 $string['sectionfilter_help'] = 'Wähle einen oder mehrere Quellabschnitte und lade die Aktivitäten erneut. Beim Zurücksetzen der Filter bleiben die ausgewählten Kurse erhalten.';
 $string['targetsectionmode_help'] = 'Verwende einen vorhandenen Abschnitt mit dem Namen des Quellkurses oder lege bei Bedarf einen an. Alternativ kannst du den ersten Abschnitt verwenden. Zum Anlegen eines Abschnitts benötigst du das Recht, den Zielkurs zu bearbeiten.';
 $string['jobs_help'] = 'Diese Seite zeigt deine eigenen Aufträge und die Ergebnisse jeder Aktivität. Aufträge in der Warteschlange oder in Bearbeitung benötigen den Moodle-Cron. Prüfe Fehler und Zielkurs vor einem erneuten Versuch, um Mehrfachkopien zu vermeiden.';
-$string['adminhelp_overview_help'] = 'Prüfe Quelle, Ziel, Aktivitätsauswahl und die Aktion Kopieren oder Verschieben. Das Hilfepanel erklärt Berechtigungen und Bestätigung.';
+$string['adminhelp_overview_help'] = 'Prüfe Quelle, Ziel, Aktivitätsauswahl und die Aktion „Kopieren“ oder „Verschieben“. Das Hilfepanel erklärt Berechtigungen und Bestätigung.';
 
 $string['updateinfo_choice'] = 'Kontrolliere vor dem Fortfahren die Paketquelle und Moodles Prüfergebnisse. Mit „{$a}“ unten kannst du abbrechen.';
