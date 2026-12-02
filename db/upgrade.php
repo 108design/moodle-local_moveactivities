@@ -65,5 +65,33 @@ function xmldb_local_moveactivities_upgrade($oldversion): bool {
         upgrade_plugin_savepoint(true, 2026102400, 'local', 'moveactivities');
     }
 
+    if ($oldversion < 2026120200) {
+        $table = new xmldb_table('local_moveactivities_section');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        foreach (['sourcecourseid', 'targetcourseid', 'sourcesectionid', 'targetsectionid'] as $name) {
+            $table->add_field($name, XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        }
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_index('source_target_section', XMLDB_INDEX_UNIQUE, ['sourcecourseid', 'targetcourseid', 'sourcesectionid']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+        upgrade_plugin_savepoint(true, 2026120200, 'local', 'moveactivities');
+    }
+
+    if ($oldversion < 2026120201) {
+        $table = new xmldb_table('local_moveactivities_job');
+        $field = new xmldb_field('resourcefiletypes', XMLDB_TYPE_TEXT, null, null, null, null, null, 'targetsectionmode');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026120201, 'local', 'moveactivities');
+    }
+
+    if ($oldversion < 2026120203) {
+        \local_moveactivities\local\archive_origin::backfill(true);
+        upgrade_plugin_savepoint(true, 2026120203, 'local', 'moveactivities');
+    }
+
     return true;
 }

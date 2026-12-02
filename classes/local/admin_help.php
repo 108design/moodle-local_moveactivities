@@ -19,7 +19,7 @@ defined('MOODLE_INTERNAL') || die();
 
 /** Contextual settings help, following the standalone Frontpage panel contract. */
 final class admin_help {
-    private const TOPICS = ['overview', 'results'];
+    private const TOPICS = ['overview', 'hierarchy', 'filetypes', 'results'];
     private static bool $prepared = false;
 
     /** Register only the permitted settings page before its header is rendered. */

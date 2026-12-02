@@ -31,6 +31,8 @@ File documentation for templates/confirm_move.mustache.
     <dl>
         <dt>{{#str}}sourcecourse, local_moveactivities{{/str}}</dt><dd>{{source}}</dd>
         <dt>{{#str}}targetcourse, local_moveactivities{{/str}}</dt><dd>{{target}}</dd>
+        <dt>{{#str}}targetsectionmode, local_moveactivities{{/str}}</dt>
+        <dd><span class="d-inline-flex align-items-center gap-2">{{sectionmode}} {{{hierarchyinfo}}}</span></dd>
     </dl>
     <ul>{{#activities}}<li>{{label}}</li>{{/activities}}</ul>
     <div class="d-flex gap-2 flex-wrap">

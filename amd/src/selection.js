@@ -21,11 +21,40 @@
 import Autocomplete from 'core/form-autocomplete';
 import {getString} from 'core/str';
 import Notification from 'core/notification';
+import {registerFormat, usesFlexsections} from 'local_moveactivities/course_selector';
 
 export const init = async () => {
     const form = document.getElementById('moveactivities-form');
     if (!form || form.dataset.initialised) return;
     form.dataset.initialised = '1';
+    const source = form.querySelector('[name="sourcecourseid"]');
+    const target = form.querySelector('[name="targetcourseid"]');
+    registerFormat(target.value, form.dataset.targetFlex === '1');
+    const mode = form.querySelector('[name="targetsectionmode"]');
+    const hierarchyLabel = await getString('targetsectionmode_flexhierarchy', 'local_moveactivities');
+    const updateContainers = () => {
+        form.querySelectorAll('[data-transfer-container]').forEach(row => {
+            row.hidden = mode.value === 'flexhierarchy';
+            const checkbox = row.querySelector('input[type="checkbox"]');
+            checkbox.disabled = row.hidden;
+            if (row.hidden) checkbox.checked = false;
+        });
+    };
+    const updateHierarchy = () => {
+        const available = !!source.value && source.value !== target.value && usesFlexsections(target.value);
+        const option = mode.querySelector('[value="flexhierarchy"]');
+        if (available && !option) {
+            mode.add(new Option(hierarchyLabel, 'flexhierarchy'));
+        } else if (!available && option) {
+            if (mode.value === 'flexhierarchy') mode.value = 'sourcecoursename';
+            option.remove();
+        }
+        updateContainers();
+    };
+    mode.addEventListener('change', updateContainers);
+    source.addEventListener('change', updateHierarchy);
+    target.addEventListener('change', updateHierarchy);
+    updateHierarchy();
     try {
         const placeholder = await getString('coursesearch', 'local_moveactivities');
         const noSelection = await getString('choosedots', 'moodle');
@@ -46,7 +75,7 @@ export const init = async () => {
     }
     form.querySelectorAll('[data-transfer-select]').forEach(button => button.addEventListener('click', () => {
         const checked = button.dataset.transferSelect === 'all';
-        form.querySelectorAll('input[name="cmids[]"]').forEach(field => { field.checked = checked; });
+        form.querySelectorAll('input[name="cmids[]"]:not(:disabled)').forEach(field => { field.checked = checked; });
     }));
     const action = form.querySelector('[name="actionmode"]');
     const update = () => {

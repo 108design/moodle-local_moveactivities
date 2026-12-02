@@ -49,7 +49,7 @@ final class search_courses extends external_api {
         self::validate_context(\context_system::instance());
         $courses = [];
         foreach (\local_moveactivities\local\course_selector::search($params['query'], $params['purpose']) as $id => $label) {
-            $courses[] = ['id' => $id, 'label' => $label];
+            $courses[] = ['id' => $id, 'label' => $label, 'flexsections' => get_course($id)->format === 'flexsections'];
         }
         return $courses;
     }
@@ -59,6 +59,7 @@ final class search_courses extends external_api {
         return new external_multiple_structure(new external_single_structure([
             'id' => new external_value(PARAM_INT, 'Course ID'),
             'label' => new external_value(PARAM_TEXT, 'Plain-text course label'),
+            'flexsections' => new external_value(PARAM_BOOL, 'Whether the course uses Flexsections'),
         ]));
     }
 }

@@ -23,6 +23,8 @@ use context_course;
 use context_module;
 use core\lock\lock_config;
 use restore_controller;
+use local_moveactivities\local\flex_hierarchy;
+use local_moveactivities\local\resource_filetypes;
 
 /**
  * Activity move manager.
@@ -61,10 +63,23 @@ class manager {
      * @param int $sourcecourseid
      * @param array<int,string> $modtypes
      * @param array<int,int> $sectionnums
+     * @param array<int,string> $filetypes Optional resource main-file MIME filter.
      * @return array<int,string>
      */
-    public static function get_source_activities_filtered(int $sourcecourseid, array $modtypes = [], array $sectionnums = []): array {
+    public static function get_source_activities_filtered(int $sourcecourseid, array $modtypes = [],
+            array $sectionnums = [], array $filetypes = []): array {
         $modinfo = get_fast_modinfo($sourcecourseid);
+        $filetypes = resource_filetypes::normalise($filetypes);
+        $resourcetypes = [];
+        if ($filetypes) {
+            $resourceids = [];
+            foreach ($modinfo->get_cms() as $cm) {
+                if ($cm->modname === 'resource' && $cm->uservisible && !$cm->deletioninprogress) {
+                    $resourceids[] = (int)$cm->id;
+                }
+            }
+            $resourcetypes = resource_filetypes::main_types($resourceids);
+        }
         $options = [];
         foreach ($modinfo->get_cms() as $cm) {
             if ($cm->deletioninprogress || !$cm->uservisible) {
@@ -76,8 +91,28 @@ class manager {
             if (!empty($sectionnums) && !in_array((int)$cm->sectionnum, $sectionnums, true)) {
                 continue;
             }
+            if ($filetypes && ($cm->modname !== 'resource'
+                    || !in_array($resourcetypes[$cm->id] ?? '', $filetypes, true))) {
+                continue;
+            }
             $options[(int)$cm->id] = '[' . $cm->modname . '] ' . format_string($cm->name);
         }
+        return $options;
+    }
+
+    /** Return main-file types found in the visible File resources of this course. */
+    public static function get_source_filetype_options(int $sourcecourseid): array {
+        $ids = [];
+        foreach (get_fast_modinfo($sourcecourseid)->get_cms() as $cm) {
+            if ($cm->modname === 'resource' && $cm->uservisible && !$cm->deletioninprogress) {
+                $ids[] = (int)$cm->id;
+            }
+        }
+        $options = [];
+        foreach (array_unique(resource_filetypes::main_types($ids)) as $type) {
+            $options[$type] = $type === 'application/pdf' ? 'PDF' : get_mimetype_description($type);
+        }
+        natcasesort($options);
         return $options;
     }
 
@@ -172,10 +207,14 @@ class manager {
      * @param int $cmid
      * @param int $targetcourseid
      * @param int $targetsectionnum
+     * @param bool $deletesource Whether to delete the original after restoration.
+     * @param int $targetsectionid Stable destination identity for hierarchical transfers.
+     * @param array $filetypes Persisted resource file-type constraint.
      * @return array{success:bool,message:string}
      */
-    public static function move_activity(int $cmid, int $targetcourseid, int $targetsectionnum, bool $deletesource = true): array {
-        global $USER;
+    public static function move_activity(int $cmid, int $targetcourseid, int $targetsectionnum,
+            bool $deletesource = true, int $targetsectionid = 0, array $filetypes = []): array {
+        global $USER, $DB;
 
         try {
             $cm = get_coursemodule_from_id(null, $cmid, 0, false, MUST_EXIST);
@@ -190,6 +229,7 @@ class manager {
                 require_capability('moodle/course:manageactivities', context_module::instance($cmid));
             }
 
+            resource_filetypes::require_match($cmid, $filetypes);
             $before = array_keys(get_fast_modinfo($targetcourseid)->get_cms());
 
             $bc = new backup_controller(
@@ -228,16 +268,35 @@ class manager {
 
             $newcm = get_coursemodule_from_id(null, (int)$newcmids[0], 0, false, MUST_EXIST);
             $targetmodinfo = get_fast_modinfo($targetcourseid);
-            $targetsection = $targetmodinfo->get_section_info($targetsectionnum);
+            $targetsection = $targetsectionid
+                ? $targetmodinfo->get_section_info_by_id($targetsectionid)
+                : $targetmodinfo->get_section_info($targetsectionnum);
             if (!$targetsection) {
                 return ['success' => false, 'message' => get_string('resulterror', 'local_moveactivities') . ': target section not found'];
             }
-            moveto_module($newcm, $targetsection);
+            $actions = \core_courseformat\formatactions::cm($targetcourseid);
+            if (method_exists($actions, 'move_end_section')) {
+                $actions->move_end_section((int)$newcm->id, (int)$targetsection->id);
+            } else {
+                // Moodle 4.5 exposes placement through the earlier public helper.
+                moveto_module($newcm, $targetsection);
+            }
+            if ((int)$DB->get_field('course_modules', 'section', ['id' => $newcm->id]) !== (int)$targetsection->id) {
+                return ['success' => false, 'message' => get_string('resulterror', 'local_moveactivities')
+                    . ': target placement not completed'];
+            }
 
             if ($deletesource) {
                 // Recheck at the destructive operation after the potentially lengthy restore.
                 require_capability('moodle/course:manageactivities', context_module::instance($cmid));
-                $deleted = course_delete_module($cmid);
+                resource_filetypes::require_match($cmid, $filetypes);
+                $sourceactions = \core_courseformat\formatactions::cm($sourcecourse->id);
+                if (method_exists($sourceactions, 'delete')) {
+                    $sourceactions->delete($cmid);
+                    $deleted = !$DB->record_exists('course_modules', ['id' => $cmid]);
+                } else {
+                    $deleted = course_delete_module($cmid);
+                }
                 if (!$deleted) {
                     // Some module flows may return false even when deletion already happened.
                     if (get_coursemodule_from_id(null, $cmid, 0, false, IGNORE_MISSING)) {
@@ -263,6 +322,7 @@ class manager {
      * @param bool $deletesource
      * @param array<int,int> $cmids
      * @param array<int,string> $activitylabels
+     * @param array<int,string> $filetypes Optional resource main-file MIME filter.
      * @return int
      */
     public static function create_job(
@@ -272,24 +332,31 @@ class manager {
         string $targetsectionmode,
         bool $deletesource,
         array $cmids,
-        array $activitylabels
+        array $activitylabels,
+        array $filetypes = []
     ): int {
         global $DB, $USER;
 
-        if ($userid !== (int)$USER->id || !in_array($targetsectionmode, ['sourcecoursename', 'first'], true)) {
+        if ($userid !== (int)$USER->id
+                || !in_array($targetsectionmode, ['sourcecoursename', 'first', flex_hierarchy::MODE], true)) {
             throw new \invalid_parameter_exception('Invalid job owner or destination mode');
         }
+        $filetypes = resource_filetypes::normalise($filetypes);
         // Derive labels from the current modules rather than accepting caller-supplied metadata.
         $activitylabels = \local_moveactivities\local\transfer_selection::validate(
-            $sourcecourseid, $targetcourseid, $cmids, $deletesource
+            $sourcecourseid, $targetcourseid, $cmids, $deletesource, $filetypes
         );
         $cmids = array_keys($activitylabels);
+        if ($targetsectionmode === flex_hierarchy::MODE) {
+            flex_hierarchy::validate($sourcecourseid, $targetcourseid, $cmids);
+        }
         $now = time();
         $job = (object)[
             'userid' => $userid,
             'sourcecourseid' => $sourcecourseid,
             'targetcourseid' => $targetcourseid,
             'targetsectionmode' => $targetsectionmode,
+            'resourcefiletypes' => $filetypes ? json_encode($filetypes, JSON_THROW_ON_ERROR) : null,
             'deletesource' => $deletesource ? 1 : 0,
             'status' => 'queued',
             'timecreated' => $now,
@@ -332,6 +399,7 @@ class manager {
             return;
         }
 
+        $targetlock = null;
         try {
             $job = $DB->get_record('local_moveactivities_job', ['id' => $jobid]);
             if (!$job) {
@@ -341,6 +409,12 @@ class manager {
             if (in_array($job->status, ['done', 'done_with_errors'], true)) {
                 return;
             }
+            // Serialise destination writes, including section renumbering and restored-module discovery.
+            $targetlock = $lockfactory->get_lock('target_' . $job->targetcourseid, 0);
+            if (!$targetlock) {
+                self::queue_job_task($jobid, (int)$job->userid);
+                return;
+            }
             $job->status = 'running';
             $job->timemodified = time();
             $DB->update_record('local_moveactivities_job', $job);
@@ -348,22 +422,39 @@ class manager {
             require_capability('local/moveactivities:move', context_course::instance($job->sourcecourseid));
             require_capability('local/moveactivities:move', context_course::instance($job->targetcourseid));
             require_capability('moodle/restore:restoreactivity', context_course::instance($job->targetcourseid));
-            $sourcecourse = get_course((int)$job->sourcecourseid);
-            $targetsectionnum = self::resolve_target_sectionnum(
-                (int)$job->targetcourseid,
-                $sourcecourse->fullname,
-                $job->targetsectionmode === 'sourcecoursename'
-            );
-
             $items = $DB->get_records('local_moveactivities_item', ['jobid' => $jobid, 'status' => 'queued'],
                 'id ASC', '*', 0, self::CHUNK_SIZE);
+            $filetypes = empty($job->resourcefiletypes) ? []
+                : resource_filetypes::normalise(json_decode($job->resourcefiletypes, true, 16, JSON_THROW_ON_ERROR));
+            $hierarchy = $job->targetsectionmode === flex_hierarchy::MODE;
+            $destinations = [];
+            if ($hierarchy) {
+                // Validate every pending branch before any copy or destructive operation in this chunk.
+                $pendingids = $DB->get_fieldset_select('local_moveactivities_item', 'cmid',
+                    'jobid = :jobid AND status = :status', ['jobid' => $jobid, 'status' => 'queued']);
+                $destinations = flex_hierarchy::prepare(
+                    (int)$job->sourcecourseid, (int)$job->targetcourseid, array_map('intval', $pendingids)
+                );
+            } else {
+                $sourcecourse = get_course((int)$job->sourcecourseid);
+                $targetsectionnum = self::resolve_target_sectionnum(
+                    (int)$job->targetcourseid, $sourcecourse->fullname, $job->targetsectionmode === 'sourcecoursename'
+                );
+            }
 
             foreach ($items as $item) {
+                if ($hierarchy) {
+                    $targetsectionnum = (int)get_fast_modinfo($job->targetcourseid)->get_section_info_by_id(
+                        $destinations[$item->cmid], MUST_EXIST
+                    )->section;
+                }
                 $result = self::move_activity(
                     (int)$item->cmid,
                     (int)$job->targetcourseid,
                     $targetsectionnum,
-                    (bool)$job->deletesource
+                    (bool)$job->deletesource,
+                    $destinations[$item->cmid] ?? 0,
+                    $filetypes
                 );
                 $item->status = $result['success'] ? 'done' : 'failed';
                 $item->message = $result['message'];
@@ -387,6 +478,9 @@ class manager {
                 self::queue_job_task($jobid, (int)$job->userid);
             }
         } finally {
+            if ($targetlock) {
+                $targetlock->release();
+            }
             $lock->release();
         }
     }

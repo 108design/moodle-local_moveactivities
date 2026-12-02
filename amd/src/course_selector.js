@@ -19,8 +19,14 @@
  */
 import Ajax from 'core/ajax';
 
+const formats = new Map();
+
+export const registerFormat = (id, flexsections) => formats.set(String(id), flexsections);
+export const usesFlexsections = id => formats.get(String(id)) === true;
+
 /** @param {string} selector Element selector. @param {Array} courses Minimal response. @returns {Array} Options. */
 export const processResults = (selector, courses) => courses.map(course => {
+    registerFormat(course.id, course.flexsections);
     const label = document.createElement('span');
     label.textContent = course.label;
     return {value: course.id, label: label.innerHTML};

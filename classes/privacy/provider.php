@@ -49,6 +49,7 @@ class provider implements
             'sourcecourseid' => 'privacy:metadata:job:sourcecourseid',
             'targetcourseid' => 'privacy:metadata:job:targetcourseid',
             'deletesource' => 'privacy:metadata:job:deletesource',
+            'resourcefiletypes' => 'privacy:metadata:job:resourcefiletypes',
             'status' => 'privacy:metadata:job:status',
             'timecreated' => 'privacy:metadata:job:timecreated',
             'timemodified' => 'privacy:metadata:job:timemodified',

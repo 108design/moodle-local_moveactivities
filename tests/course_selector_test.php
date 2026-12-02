@@ -73,7 +73,8 @@ final class course_selector_test extends \advanced_testcase {
         $hidden = $this->getDataGenerator()->create_course(['fullname' => 'Transfer hidden', 'visible' => 0]);
         $this->assertArrayHasKey($hidden->id, course_selector::selected($hidden->id, 'source'));
         $result = search_courses::clean_returnvalue(search_courses::execute_returns(), search_courses::execute('Transfer hidden', 'source'));
-        $this->assertSame(['id', 'label'], array_keys($result[0]));
+        $this->assertSame(['id', 'label', 'flexsections'], array_keys($result[0]));
+        $this->assertFalse($result[0]['flexsections']);
         $context = \context_course::instance($hidden->id);
         $role = create_role('Transfer hidden operator', 'transferhidden', '');
         assign_capability('local/moveactivities:move', CAP_ALLOW, $role, $context->id, true);

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/moveactivities/db" VERSION="2026051301" COMMENT="XMLDB file for local_moveactivities"
+<XMLDB PATH="local/moveactivities/db" VERSION="2026120201" COMMENT="XMLDB file for local_moveactivities"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
@@ -11,6 +11,7 @@
         <FIELD NAME="sourcecourseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="targetcourseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
         <FIELD NAME="targetsectionmode" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="sourcecoursename"/>
+        <FIELD NAME="resourcefiletypes" TYPE="text" NOTNULL="false"/>
         <FIELD NAME="deletesource" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1"/>
         <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="queued"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
@@ -38,6 +39,17 @@
       <INDEXES>
         <INDEX NAME="jobid_status_ix" UNIQUE="false" FIELDS="jobid,status"/>
       </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_moveactivities_section" COMMENT="Course structure mappings without user or activity data">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="sourcecourseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="targetcourseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="sourcesectionid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="targetsectionid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id"/></KEYS>
+      <INDEXES><INDEX NAME="source_target_section" UNIQUE="true" FIELDS="sourcecourseid,targetcourseid,sourcesectionid"/></INDEXES>
     </TABLE>
   </TABLES>
 </XMLDB>

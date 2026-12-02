@@ -41,13 +41,17 @@ Click a preview to open the full-size screenshot.
 ## What it does
 
 - Search for source and target courses by name, short name, ID number or numeric course ID.
-- Filter the source activities by type or section and select the activities to transfer.
+- Filter source activities by activity type, section or the main-file type of File resources. For example, select PDF to transfer only resources whose main file is a PDF. Filters combine, and several file types can be selected. The job rechecks the selected file types before processing.
 - Choose Copy only (the default) or Move. Move shows a separate confirmation with the selected courses and activities before it queues the job.
 - Process in background job:
   1. Backup selected activity
   2. Restore into target course
-  3. Place in section named as source course (or first section)
+  3. Place in a section named after the source course, the first section, or the selected section hierarchy
   4. Optionally delete original activity from source course (move mode)
+
+When the target course uses the Flexible sections format, you can retain the selected activities' section hierarchy beneath a top-level section named after the source course. A flat source, such as a Topics course, produces two archive levels: the source-course section and its child sections. Flexsections sources retain their nesting, one level deeper. Native subsections (mod_subsection), including those in mixed Flexsections courses, become Flexsections child sections under their original parent. Select their contents for transfer; their containers are used as structure and omitted from the activity selection in this mode. Other activity-delegated section types are not supported. Later transfers from the same source reuse the mapped sections; identical names remain separate. Only branches needed for the selected activities are created. You need permission to update the target course and a nesting limit that allows the additional level. Section descriptions and access restrictions are not copied by this mode; check the target course before making archived content available.
+
+The top-level source-course section records the source course ID and short name as badges in its description. The values are captured when first added, so a later course-title change does not obscure the origin. Existing descriptions are retained. The upgrade also adds missing badges to existing unambiguously mapped archive roots if the source course still exists; unrelated sections remain unchanged.
 
 The UI queues a background job and returns quickly to avoid request timeouts.
 

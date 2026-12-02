@@ -28,9 +28,10 @@ final class transfer_selection {
      * @param int $targetid Destination course.
      * @param array $cmids Selected course module IDs.
      * @param bool $deletesource Whether originals will be deleted.
+     * @param array $filetypes Optional resource main-file MIME constraint.
      * @return array<int,string> Authoritative plain-text activity labels.
      */
-    public static function validate(int $sourceid, int $targetid, array $cmids, bool $deletesource): array {
+    public static function validate(int $sourceid, int $targetid, array $cmids, bool $deletesource, array $filetypes = []): array {
         if ($sourceid <= 0 || $targetid <= 0 || $sourceid === $targetid
                 || $sourceid === (int)SITEID || $targetid === (int)SITEID || !$cmids) {
             throw new \invalid_parameter_exception('Invalid activity transfer selection');
@@ -38,7 +39,7 @@ final class transfer_selection {
         require_capability('local/moveactivities:move', \context_course::instance($sourceid));
         require_capability('local/moveactivities:move', \context_course::instance($targetid));
         require_capability('moodle/restore:restoreactivity', \context_course::instance($targetid));
-        $available = \local_moveactivities\manager::get_source_activities($sourceid);
+        $available = \local_moveactivities\manager::get_source_activities_filtered($sourceid, [], [], $filetypes);
         $labels = [];
         foreach (array_unique(array_map('intval', $cmids)) as $cmid) {
             if (!isset($available[$cmid])) {
