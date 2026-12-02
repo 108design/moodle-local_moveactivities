@@ -35,7 +35,10 @@
 "/classes/local" -export-ignore -export-subst
 "/classes/local/admin_branding.php" -export-ignore -export-subst
 "/classes/local/admin_help.php" -export-ignore -export-subst
+"/classes/local/archive_origin.php" -export-ignore -export-subst
 "/classes/local/course_selector.php" -export-ignore -export-subst
+"/classes/local/flex_hierarchy.php" -export-ignore -export-subst
+"/classes/local/resource_filetypes.php" -export-ignore -export-subst
 "/classes/local/transfer_selection.php" -export-ignore -export-subst
 "/classes/local/update_guard.php" -export-ignore -export-subst
 "/classes/local/update_notice.php" -export-ignore -export-subst
@@ -85,7 +88,10 @@
 "/templates/selection.mustache" -export-ignore -export-subst
 "/templates/settings_help_icon.mustache" -export-ignore -export-subst
 "/tests" -export-ignore -export-subst
+"/tests/archive_origin_test.php" -export-ignore -export-subst
 "/tests/course_selector_test.php" -export-ignore -export-subst
+"/tests/flex_hierarchy_test.php" -export-ignore -export-subst
+"/tests/resource_filetypes_test.php" -export-ignore -export-subst
 "/tests/security_test.php" -export-ignore -export-subst
 "/tests/transfer_selection_test.php" -export-ignore -export-subst
 "/update-guard.php" -export-ignore -export-subst
