@@ -57,10 +57,8 @@
 "/docs/branding" export-ignore -export-subst
 "/docs/branding/logo.svg" export-ignore -export-subst
 "/docs/screenshots" export-ignore -export-subst
-"/docs/screenshots/copy-move-activities.jpg" export-ignore -export-subst
-"/docs/screenshots/copy-move-entry.jpg" export-ignore -export-subst
-"/docs/screenshots/copy-move-move-alert.jpg" export-ignore -export-subst
-"/docs/screenshots/copy-move-move-warning.jpg" export-ignore -export-subst
+"/docs/screenshots/move-archive-origin.jpg" export-ignore -export-subst
+"/docs/screenshots/move-filters.jpg" export-ignore -export-subst
 "/index.php" -export-ignore -export-subst
 "/jobs.php" -export-ignore -export-subst
 "/lang" -export-ignore -export-subst
