@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.1 (2026120300) - 2026-12-03
+
+- Correct control references and language terminology in contextual help.
+
+- Use the hierarchy guidance for target section help.
+- Preserve the previous help text for older plugin versions and their translations.
+
 ## 1.6.0 (2026103000) - 2026-10-30
 
 Licence update for compliance with the Moodle Marketplace Provider Terms of Use. Adds Section 6a, a limited permission for Moodle to host, distribute, translate, adapt, promote and review the submitted Software and listing materials, including use by authorised contractors. The 108design source-available licence remains in place; customer rights and third-party licences are preserved. Runtime behaviour is unchanged from GitHub release 1.5.0.

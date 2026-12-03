@@ -152,7 +152,9 @@ $templatedata = [
     'ismove' => $actionmode === 'move',
 ];
 foreach (['sourcecourse', 'targetcourse', 'activities', 'activitytypefilter', 'sectionfilter', 'resourcefiletypefilter', 'targetsectionmode', 'actionmode'] as $key) {
-    $templatedata[$key . 'help'] = $OUTPUT->help_icon($key, 'local_moveactivities');
+    // The hierarchy help has its own new IDs; retain the old wording for older releases.
+    $helpkey = $key === 'targetsectionmode' ? 'adminhelp_hierarchy' : $key;
+    $templatedata[$key . 'help'] = $OUTPUT->help_icon($helpkey, 'local_moveactivities');
 }
 $templatedata['transferinfo'] = admin_help::icon('overview');
 $templatedata['resultsinfo'] = admin_help::icon('results');

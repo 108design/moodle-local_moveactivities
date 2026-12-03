@@ -102,7 +102,7 @@ $string['targetcourse_help'] = 'Select a different destination course. You need 
 $string['activities_help'] = 'Load the source activities, then select the ones to transfer. Selection buttons affect only the activities currently listed. Changing the source or filters requires loading the list again.';
 $string['activitytypefilter_help'] = 'Select one or more activity types, then load the activities again. Leave this filter empty to include all types.';
 $string['sectionfilter_help'] = 'Select one or more source sections, then load the activities again. "Reset filters" keeps the selected courses.';
-$string['targetsectionmode_help'] = 'Use a section named after the source course, or the first section. When the target uses Flexible sections, you can also retain source sections below a source-course section. Flat source sections become child sections; Flexsections sources retain their nesting. Creating sections or retaining the hierarchy requires permission to update the target course.';
+$string['targetsectionmode_help'] = 'Use an existing section with the source course name, or create one if needed. Alternatively use the first section. Creating a section requires permission to update the target course.';
 $string['actionmode_help'] = 'Copy keeps the originals. Move restores copies in the target course and then deletes each successfully restored original. A separate confirmation page appears before a move is queued.';
 $string['jobs_help'] = 'This page shows your own jobs and their per-activity results. Queued and running jobs need Moodle cron. Review failures and the target course before retrying to avoid duplicate copies.';
 $string['adminhelp_overview_help'] = 'Check the source, destination, activity selection and copy or move action. The help panel explains permissions and confirmation.';
@@ -123,7 +123,7 @@ $string['targetsectionmode_flexhierarchy'] = 'Keep section hierarchy below a sou
 
 $string['hierarchyrequiresflex'] = 'Keeping the hierarchy requires different source and target courses. The target must use the Flexible sections format.';
 
-$string['hierarchyinvalidsource'] = 'The selected source hierarchy is unavailable or invalid. Reload the activities and check the source sections.';
+$string['hierarchyinvalidsource'] = 'The selected source hierarchy is unavailable or inconsistent. Reload the activities and check the source sections.';
 
 $string['hierarchydepth'] = 'The transferred hierarchy would exceed the Flexible sections nesting limit. Increase the permitted depth before starting this transfer.';
 
@@ -137,12 +137,12 @@ $string['adminhelp_hierarchy_article'] = '<p>Under “Target section handling”
 
 // Resource main-file type selection.
 $string['resourcefiletypefilter'] = 'File resource type';
-$string['resourcefiletypefilter_help'] = 'Select one or more file types, then load the activities again. This filter includes only File resources and combines with the other filters. Leave it empty to include all file types.';
+$string['resourcefiletypefilter_help'] = 'Select one or more file types, then load the activities again. This filter includes only "File" resources and combines with the other filters. Leave it empty to include all file types.';
 $string['resourcefiletypechanged'] = 'The resource no longer matches the selected file type. Reload the source activities and review the job before retrying.';
 $string['privacy:metadata:job:resourcefiletypes'] = 'The main-file MIME types selected for this transfer job.';
-$string['adminhelp_filetypes'] = 'Filtering File resources';
+$string['adminhelp_filetypes'] = 'Filtering "File" resources';
 $string['adminhelp_filetypes_help'] = 'The file type is determined by the resource\'s main file. The job checks it again before copying or deleting. The help panel explains PDF selection and companion files.';
-$string['adminhelp_filetypes_article'] = '<p>Under “File resource type”, select PDF and choose “Load activities”. The list then contains only File resources whose main file is a PDF. You can select several file types. A blank selection adds no file-type restriction. Activity type and section filters also apply.</p><p>The filter uses the stored MIME type of the main file. For an unspecified type, the filename extension is used. It follows Moodle\'s main-file ordering; a companion PDF inside an HTML resource does not make that resource a PDF match. Files inside folders and PDFs in other activity types are outside this filter.</p><p>The selected types stay with the background job and are checked again against the current main file. If it has been replaced with a different type, the activity fails that job item and its original is retained. Review the source and target before retrying.</p><p>Transfers still copy or move the complete selected resource, including its companion files. This is a selection filter based on file metadata, not a check of the file\'s contents. “Reset filters” clears this filter too.</p>';
+$string['adminhelp_filetypes_article'] = '<p>Under “File resource type”, select "PDF" and choose “Load activities”. The list then contains only "File" resources whose main file is a PDF. You can select several file types. A blank selection adds no file-type restriction. Activity type and section filters also apply.</p><p>The filter uses the stored MIME type of the main file. For an unspecified type, the filename extension is used. It follows Moodle\'s main-file ordering; a companion PDF inside an HTML resource does not make that resource a PDF match. Files inside folders and PDFs in other activity types are outside this filter.</p><p>The selected types stay with the background job and are checked again against the current main file. If it has been replaced with a different type, the activity fails that job item and its original is retained. Review the source and target before retrying.</p><p>Transfers still copy or move the complete selected resource, including its companion files. This is a selection filter based on file metadata, not a check of the file\'s contents. “Reset filters” clears this filter too.</p>';
 
 // Source identity snapshot in archive-root descriptions.
 $string['originsourcecourseid'] = 'Source course ID: {$a}';
